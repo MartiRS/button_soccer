@@ -1,80 +1,61 @@
 import tkinter as tk  #llibreria per pintar gràfics 
 import time
-import math
+from math import sqrt, pi
 import json
 
 import keyboard
 
-from Coche import * 
 
 from worldview.VPoint import *
 from worldview.WPoint import *
 from worldview.WorldView import * 
 
-class Campo: 
-    def __init__(self,x1,y1,x2,y2):
-        self.pmin = WPoint(x1,y1)
-        self.pmax = WPoint(x2,y2)
+from Coche import * 
+from Camp import *
+        
+class Entitat: 
+    def __init__(self, x, y, r, vx=0, vy=0, color = "red"):
+        self.x = x; self.y = y;
+        self.r = r;
+        self.vx = vx; self.vy = vy;
+        self.color = color;
+
+    def move(self, delta_time): 
+        self.x = self.x + self.vx*delta_time 
+        self.y = self.y + self.vy*delta_time 
 
     def pinta(self, w, wv):
-        p1 = wv.worldToView(self.pmin)
-        p2 = wv.worldToView(self.pmax)
-        w.create_rectangle(p1.x,p1.y,p2.x,p2.y)
-    
-    def linia_central(self, w, wv):
-        p1 = wv.worldToView(self.pmin)
-        p2 = wv.worldToView(self.pmax)
-        mid_y = (p1.y + p2.y)/2
-        w.create_line(p1.x, mid_y, p2.x, mid_y)
-    
-    def cercle_central(self, w, wv, params):
-        radi = params["camp"]["radi_centre"]
-        mid_y = (self.pmin.y + self.pmax.y)/2
-        mid_x = (self.pmin.x + self.pmax.x)/2
-        p1 = wv.worldToView(WPoint(mid_x-radi,mid_y+radi))
-        p2 = wv.worldToView(WPoint(mid_x+radi, mid_y-radi))
-        w.create_oval(p1.x,p1.y,p2.x,p2.y)
+        Pos = wv.worldToView(WPoint(self.x,self.y))
+        w.create_oval(Pos.x-self.r,Pos.y-self.r,Pos.x+self.r,Pos.y+self.r, fill = self.color)
 
-    def area_gran_i_petita(self, w, wv, params):
-        mid_x = (self.pmin.x + self.pmax.x)/2
-        height = params["camp"]["area_gran"]["alçada"]
-        width = params["camp"]["area_gran"]["amplada"]
-        p1down = wv.worldToView(WPoint(mid_x-width/2,self.pmin.y))
-        p2down = wv.worldToView(WPoint(mid_x+width/2, self.pmin.y+height))
-        p1up = wv.worldToView(WPoint(mid_x-width/2,self.pmax.y))
-        p2up = wv.worldToView(WPoint(mid_x+width/2, self.pmax.y-height))
-        w.create_rectangle(p1down.x,p1down.y,p2down.x,p2down.y) #avall
-        w.create_rectangle(p1up.x,p1up.y,p2up.x,p2up.y) #amunt
+    def distancia(self, other): 
+        return sqrt((self.x-other.x)^2 + (self.y-other.y)^2)
+                        
+    def is_colliding(self,other):
+        if(self.distancia(self,other) - self.r - other.r <= 0):
+            return True
+        return False
 
-        height = params["camp"]["area_petita"]["alçada"]
-        width = params["camp"]["area_petita"]["amplada"]
-        p1down = wv.worldToView(WPoint(mid_x-width/2,self.pmin.y))
-        p2down = wv.worldToView(WPoint(mid_x+width/2, self.pmin.y+height))
-        p1up = wv.worldToView(WPoint(mid_x-width/2,self.pmax.y))
-        p2up = wv.worldToView(WPoint(mid_x+width/2, self.pmax.y-height))
-        w.create_rectangle(p1down.x,p1down.y,p2down.x,p2down.y) #avall
-        w.create_rectangle(p1up.x,p1up.y,p2up.x,p2up.y) #amunt
+    def activate_collision(self, other):
+        m1 = pi * self.r^2
+        m2 = pi * other.r^2
+        v1x = self.vx; v1y = self.vy
+        v2x = other.vx; v2y = other.vy
 
-    def porteria(self, w, wv, params):
-        mid_x = (self.pmin.x + self.pmax.x)/2
-        height = params["camp"]["porteria"]["alçada"]
-        width = params["camp"]["porteria"]["amplada"]
-        p1down = wv.worldToView(WPoint(mid_x-width/2,self.pmin.y))
-        p2down = wv.worldToView(WPoint(mid_x+width/2, self.pmin.y-height))
-        p1up = wv.worldToView(WPoint(mid_x-width/2,self.pmax.y))
-        p2up = wv.worldToView(WPoint(mid_x+width/2, self.pmax.y+height))
-        w.create_rectangle(p1down.x,p1down.y,p2down.x,p2down.y) #avall
-        w.create_rectangle(p1up.x,p1up.y,p2up.x,p2up.y) #amunt
+        self.vx = (v1x(m1-m2)+2*v2x*m2)/(m1+m2)
+        self.vy = (v1y(m1-m2)+2*v2y*m2)/(m1+m2)
+                
+        other.vx = (v2x(m2-m1)+2*v1x*m1)/(m1+m2)
+        other.vy = (v2y(m2-m1)+2*v1y*m1)/(m1+m2)
+
+                        
+                                        
+
         
+bichu = Entitat(50,50,10,20,40)
+bichu2 = Entitat(200,50,10,-20,40)
 
-    def pinta_camp(self,w,wv,params):
-        self.pinta(w, wv)
-        self.linia_central(w, wv)
-        self.cercle_central(w, wv,params)
-        self.area_gran_i_petita(w, wv, params)
-        self.porteria(w, wv, params)
-        
-
+entitats = [bichu, bichu2]
 
 
 
@@ -105,20 +86,13 @@ tkobj.resizable(False, False)
 w = tk.Canvas(tkobj,width = AMPLADA_PANTALLA, height = ALÇADA_PANTALLA) #tot ho hem de treballar en w
 w.pack()
 
-#campo = Campo(100,100,100+WIDTH_CAMP,100+HEIGHT_CAMP)
-campo = Campo(ORIGIN_X_CAMP,ORIGIN_Y_CAMP,ORIGIN_X_CAMP+WIDTH_CAMP,ORIGIN_Y_CAMP+HEIGHT_CAMP)
+#camp = Camp(100,100,100+WIDTH_CAMP,100+HEIGHT_CAMP)
+camp = Camp(ORIGIN_X_CAMP,ORIGIN_Y_CAMP,ORIGIN_X_CAMP+WIDTH_CAMP,ORIGIN_Y_CAMP+HEIGHT_CAMP)
 
 
-
-c1 = Coche(50,50,30,20,3)
-c2 = Coche(50,150,30,20,5)
-coches = [c1,c2]
-delta_temps = 0.05
+delta_temps = 1/60
 while True: 
-    #calcular los posibles movimientos
-    for c in coches:
-        c.mover()
-        c.v += 0.05        
+    #calcular los posibles movimientos   
 
     if keyboard.is_pressed("right arrow"): #per la a poses "a"
         wv.translateWindow(10,0)
@@ -132,9 +106,19 @@ while True:
     
     #pintar la pantalla 
     w.delete("all")
-    campo.pinta_camp(w,wv,params) #pintar campo
-    for c in coches:
-        c.pinta(w)
+    camp.pinta_camp(w,wv,params) #pintar camp
+
+    for element in entitats:
+        element.pinta(w,wv)
+        element.move(delta_temps)
+
+    for ent in entitats: 
+        for other in entitats:
+            #TODO #fer comprovació de xocs 
+            pass
+        #https://es.wikipedia.org/wiki/Choque_el%C3%A1stico 
+
+
 
     w.update()
 
