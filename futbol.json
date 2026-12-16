@@ -2,7 +2,7 @@
     "punt_inicial":{"x":0,"y":0},
     "amplada":600,
     "alçada":1000,
-    "coeficient_fregament":0.35,
+    "coeficient_fregament":0.25,
     "radi_centre":50,
     "area_gran":{"amplada":200,"alçada":90},
     "area_petita":{"amplada":80,"alçada":30},
