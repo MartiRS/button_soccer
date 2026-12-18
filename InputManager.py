@@ -14,5 +14,8 @@ class InputManager:
         return self.keys.get(key, False)
 
     def just_pressed(self, key):
-        return self.keys.get(key, False) and not self.prev_keys.get(key, False)
+        #return self.keys.get(key, False) and not self.prev_keys.get(key, False)
+        if (self.keys.get(key, False) == True and self.prev_keys.get(key, False) == False):
+            return True
+        return False
              

@@ -30,22 +30,28 @@ ORIGIN_Y_CAMP = params["camp"]["punt_inicial"]["y"]
 WIDTH_CAMP = params["camp"]["amplada"]
 HEIGHT_CAMP = params["camp"]["alçada"]
 
-VIEW_WIDTH = params["zoom"][0]
-VIEW_HEIGHT = params["zoom"][1]
+AMPLADA_REAL = WIDTH_CAMP - ORIGIN_X_CAMP
+ALTURA_REAL = HEIGHT_CAMP - ORIGIN_Y_CAMP
 
-wv = WorldView(WPoint(ORIGIN_X_CAMP,ORIGIN_Y_CAMP),WPoint(WIDTH_CAMP,HEIGHT_CAMP),
+DIAMETRE = max(WIDTH_CAMP-ORIGIN_X_CAMP,HEIGHT_CAMP-ORIGIN_Y_CAMP)
+
+ZOOM_X = params["zoom"][0]
+ZOOM_Y = params["zoom"][1]
+
+VIEW_WIDTH = 600
+VIEW_HEIGHT = VIEW_WIDTH*params["zoom"][1]/params["zoom"][0]
+
+wv = WorldView(WPoint(ORIGIN_X_CAMP,ORIGIN_Y_CAMP),WPoint(ZOOM_X,ZOOM_Y),
                VPoint(0,0),VPoint(VIEW_WIDTH, VIEW_HEIGHT))
 
-HALF_WORLD_X = (WIDTH_CAMP + ORIGIN_X_CAMP)/2
-HALF_WORLD_Y = (HEIGHT_CAMP + ORIGIN_Y_CAMP)/2
 
 
-AMPLADA_PANTALLA = VIEW_WIDTH*1.25#400
-ALÇADA_PANTALLA = VIEW_HEIGHT*1.25#800
+AMPLADA_PANTALLA = 2*VIEW_WIDTH
+ALÇADA_PANTALLA = 2*VIEW_HEIGHT
 
 tkobj = tk.Tk() 
 tkobj.resizable(False, False)
-w = tk.Canvas(tkobj,width = AMPLADA_PANTALLA, height = ALÇADA_PANTALLA) #tot ho hem de treballar en w
+w = tk.Canvas(tkobj,width = VIEW_WIDTH, height = VIEW_HEIGHT) #tot ho hem de treballar en w
 w.pack()
 
 #camp = Camp(100,100,100+WIDTH_CAMP,100+HEIGHT_CAMP)
@@ -58,13 +64,14 @@ bichu2 = Entitat(200,50,30,-80,160, color="blue")
 entitats_old = [bichu, bichu2]
 entitats = list()
 rmax = 55
+mux = 0.4
 for k in range(10):
     entitats.append(Player(random.uniform(ORIGIN_X_CAMP+rmax, ORIGIN_X_CAMP+WIDTH_CAMP-rmax),random.uniform(ORIGIN_Y_CAMP+rmax, ORIGIN_Y_CAMP+HEIGHT_CAMP-rmax),
-                            random.uniform(10,rmax),random.uniform(2*60,2*160),random.uniform(2*60,2*240)))
+                            random.uniform(10,rmax),random.uniform(mux*2*60,mux*2*160),random.uniform(mux*2*60,mux*2*240)))
 
 keys = ("w", "a", "s", "d", "space")
 INPUTMANAGER = InputManager(*keys)
-GAMEMANAGER = GameManager(0)
+GAMEMANAGER = GameManager(game_state="SELECTING")
 
 delta_temps = 1/60
 chosen = 0
@@ -88,7 +95,7 @@ while True:
         element.pinta(w,wv)
         element.fregament_desacceleracio(delta_temps, params)
         element.move(delta_temps)
-        element.pinta_fletcha(w,wv)
+        #element.pinta_fletcha(w,wv)
 
     for ent in entitats: 
         ent.wall_bouncing_rutine(delta_temps, params)
@@ -97,11 +104,13 @@ while True:
                 ent.collision_rutine(other, delta_temps, params)
             
     INPUTMANAGER.update()
-    GAMEMANAGER.escull_entitat(entitats, INPUTMANAGER)
 
-    if GAMEMANAGER.selecting_state==1:
+    if GAMEMANAGER.game_state=="SELECTING":
         GAMEMANAGER.escull_entitat(entitats, INPUTMANAGER)
-    else: pass
+    if GAMEMANAGER.game_state=="AIMING":
+        entitats[GAMEMANAGER.selected].pinta_fletcha(w,wv)
+        entitats[GAMEMANAGER.selected].apunta_i_dispara(GAMEMANAGER, delta_temps, INPUTMANAGER, DIAMETRE)
+        if GAMEMANAGER.game_state == "DORMANT" : GAMEMANAGER.game_state="SELECTING"
 
 
 

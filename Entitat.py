@@ -8,13 +8,12 @@ import keyboard
 
 
 class Entitat: 
-    def __init__(self, x, y, r, vx=0, vy=0, color = "blue", mass=None, selected=0):
+    def __init__(self, x, y, r, vx=0, vy=0, color = "blue", mass=None):
         self.x = x; self.y = y;
         self.r = r;
         self.vx = vx; self.vy = vy;
         self.color = color;
         self.mass = pi * (self.r ** 2) if mass is None else mass
-        self.selected = selected
 
     def move(self, delta_time): 
         self.x = self.x + self.vx*delta_time 

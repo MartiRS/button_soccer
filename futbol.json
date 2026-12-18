@@ -8,7 +8,7 @@
     "area_petita":{"amplada":80,"alçada":30},
     "porteria":{"amplada":60,"alçada":20}
 },
- "zoom":[300,500],
+ "zoom":[900,1500],
  "radi_pilota":3,
  "equips":{
     "num_jugadors":6,
