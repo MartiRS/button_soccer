@@ -13,10 +13,16 @@ from worldview.WorldView import *
 
 from Camp import *
 from Entitat import *
-    
+from GameManager import *
+from InputManager import *
+from Player import *
+
+
 
 f = open("futbol.json","r", encoding="utf-8")
 params = json.load(f) #el resultat es guarda en un diccionari
+
+
 
 
 ORIGIN_X_CAMP = params["camp"]["punt_inicial"]["x"]
@@ -34,8 +40,8 @@ HALF_WORLD_X = (WIDTH_CAMP + ORIGIN_X_CAMP)/2
 HALF_WORLD_Y = (HEIGHT_CAMP + ORIGIN_Y_CAMP)/2
 
 
-AMPLADA_PANTALLA = 400
-ALÇADA_PANTALLA = 800
+AMPLADA_PANTALLA = VIEW_WIDTH*1.25#400
+ALÇADA_PANTALLA = VIEW_HEIGHT*1.25#800
 
 tkobj = tk.Tk() 
 tkobj.resizable(False, False)
@@ -53,14 +59,16 @@ entitats_old = [bichu, bichu2]
 entitats = list()
 rmax = 55
 for k in range(10):
-    entitats.append(Entitat(random.uniform(ORIGIN_X_CAMP+rmax, ORIGIN_X_CAMP+WIDTH_CAMP-rmax),random.uniform(ORIGIN_Y_CAMP+rmax, ORIGIN_Y_CAMP+HEIGHT_CAMP-rmax),
+    entitats.append(Player(random.uniform(ORIGIN_X_CAMP+rmax, ORIGIN_X_CAMP+WIDTH_CAMP-rmax),random.uniform(ORIGIN_Y_CAMP+rmax, ORIGIN_Y_CAMP+HEIGHT_CAMP-rmax),
                             random.uniform(10,rmax),random.uniform(2*60,2*160),random.uniform(2*60,2*240)))
 
-
+keys = ("w", "a", "s", "d", "space")
+INPUTMANAGER = InputManager(*keys)
+GAMEMANAGER = GameManager(0)
 
 delta_temps = 1/60
+chosen = 0
 while True: 
-    #calcular los posibles movimientos   
 
     if keyboard.is_pressed("right arrow"): #per la a poses "a"
         wv.translateWindow(10,0)
@@ -80,15 +88,26 @@ while True:
         element.pinta(w,wv)
         element.fregament_desacceleracio(delta_temps, params)
         element.move(delta_temps)
+        element.pinta_fletcha(w,wv)
 
     for ent in entitats: 
         ent.wall_bouncing_rutine(delta_temps, params)
         for other in entitats:
             if ent is not other:
                 ent.collision_rutine(other, delta_temps, params)
+            
+    INPUTMANAGER.update()
+    GAMEMANAGER.escull_entitat(entitats, INPUTMANAGER)
+
+    if GAMEMANAGER.selecting_state==1:
+        GAMEMANAGER.escull_entitat(entitats, INPUTMANAGER)
+    else: pass
+
+
 
 
     w.update()
+    
 
     time.sleep(delta_temps) #50 milisegons
 

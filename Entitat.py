@@ -4,13 +4,17 @@ from worldview.VPoint import *
 from worldview.WPoint import *
 from worldview.WorldView import * 
 
+import keyboard
+
+
 class Entitat: 
-    def __init__(self, x, y, r, vx=0, vy=0, color = "red", mass=None):
+    def __init__(self, x, y, r, vx=0, vy=0, color = "blue", mass=None, selected=0):
         self.x = x; self.y = y;
         self.r = r;
         self.vx = vx; self.vy = vy;
         self.color = color;
         self.mass = pi * (self.r ** 2) if mass is None else mass
+        self.selected = selected
 
     def move(self, delta_time): 
         self.x = self.x + self.vx*delta_time 
@@ -26,12 +30,20 @@ class Entitat:
         if abs(sqrt(self.vx**2 + self.vy**2)) < diametre/100:
             self.vx = 0
             self.vy = 0
+
+    def pinta_seleccionat(self, w, wv):
+        bottom_esq = wv.worldToView(WPoint(self.x-self.r-3,self.y-self.r-3))
+        upper_dreta = wv.worldToView(WPoint(self.x+self.r+3,self.y+self.r+3))
+        w.create_oval(bottom_esq.x, bottom_esq.y, upper_dreta.x, upper_dreta.y, outline = "red", width=2)
+
                             
     def pinta(self, w, wv):
         bottom_esq = wv.worldToView(WPoint(self.x-self.r,self.y-self.r))
         upper_dreta = wv.worldToView(WPoint(self.x+self.r,self.y+self.r))
         w.create_oval(bottom_esq.x, bottom_esq.y, upper_dreta.x, upper_dreta.y, fill = self.color)
-        #print(f'posx = {self.x}, pofy = {self.y}')
+
+        if (self.selected == 1): self.pinta_seleccionat(w,wv)
+
 
     def distancia(self, other): 
         return sqrt((self.x-other.x)**2 + (self.y-other.y)**2)
@@ -98,3 +110,13 @@ class Entitat:
     def wall_bouncing_rutine(self, delta_time, params):
         if self.is_on_border(params) == True:
             self.activate_border_collision(params)
+
+
+        
+
+
+
+        
+                        
+        
+    
