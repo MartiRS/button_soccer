@@ -16,6 +16,7 @@ from Entitat import *
 from GameManager import *
 from InputManager import *
 from Player import *
+from Ball import *
 
 
 
@@ -58,16 +59,35 @@ w.pack()
 camp = Camp(ORIGIN_X_CAMP,ORIGIN_Y_CAMP,ORIGIN_X_CAMP+WIDTH_CAMP,ORIGIN_Y_CAMP+HEIGHT_CAMP)
 
 
-bichu = Entitat(50,50,30,80,160)
-bichu2 = Entitat(200,50,30,-80,160, color="blue")
-
-entitats_old = [bichu, bichu2]
-entitats = list()
+"""entitats = list()
 rmax = 55
 mux = 0.4
 for k in range(10):
     entitats.append(Player(random.uniform(ORIGIN_X_CAMP+rmax, ORIGIN_X_CAMP+WIDTH_CAMP-rmax),random.uniform(ORIGIN_Y_CAMP+rmax, ORIGIN_Y_CAMP+HEIGHT_CAMP-rmax),
                             random.uniform(10,rmax),random.uniform(mux*2*60,mux*2*160),random.uniform(mux*2*60,mux*2*240)))
+   """ 
+
+rplayer = params["equips"]["radi_jugador"]
+EQUIP1 = [
+    Player(ORIGIN_X_CAMP + WIDTH_CAMP/2, ORIGIN_Y_CAMP, rplayer, color="green"),
+    Player(ORIGIN_X_CAMP + WIDTH_CAMP/2, ORIGIN_Y_CAMP + HEIGHT_CAMP/6, rplayer, color="green"),
+    Player(ORIGIN_X_CAMP + WIDTH_CAMP/4, ORIGIN_Y_CAMP + HEIGHT_CAMP/6, rplayer, color="green"),
+    Player(ORIGIN_X_CAMP + 3*WIDTH_CAMP/4, ORIGIN_Y_CAMP + HEIGHT_CAMP/6, rplayer, color="green"),
+    Player(ORIGIN_X_CAMP + 2*WIDTH_CAMP/3, ORIGIN_Y_CAMP + HEIGHT_CAMP/3, rplayer, color="green"),
+    Player(ORIGIN_X_CAMP + WIDTH_CAMP/3, ORIGIN_Y_CAMP + HEIGHT_CAMP/3, rplayer, color="green"),
+]
+
+EQUIP2 = [
+    Player(ORIGIN_X_CAMP + WIDTH_CAMP/2, ORIGIN_Y_CAMP + HEIGHT_CAMP, rplayer, color="red"),
+    Player(ORIGIN_X_CAMP + WIDTH_CAMP/2, ORIGIN_Y_CAMP + HEIGHT_CAMP - HEIGHT_CAMP/6, rplayer, color="red"),
+    Player(ORIGIN_X_CAMP + WIDTH_CAMP/4, ORIGIN_Y_CAMP + HEIGHT_CAMP - HEIGHT_CAMP/6, rplayer, color="red"),
+    Player(ORIGIN_X_CAMP + 3*WIDTH_CAMP/4, ORIGIN_Y_CAMP + HEIGHT_CAMP - HEIGHT_CAMP/6, rplayer, color="red"),
+    Player(ORIGIN_X_CAMP + 2*WIDTH_CAMP/3, ORIGIN_Y_CAMP + HEIGHT_CAMP - HEIGHT_CAMP/3, rplayer, color="red"),
+    Player(ORIGIN_X_CAMP + WIDTH_CAMP/3, ORIGIN_Y_CAMP + HEIGHT_CAMP - HEIGHT_CAMP/3, rplayer, color="red"),
+]
+
+ball = Ball(ORIGIN_X_CAMP + WIDTH_CAMP/2, ORIGIN_Y_CAMP + HEIGHT_CAMP/2, params["radi_pilota"], color="brown")
+
 
 keys = ("w", "a", "s", "d", "space")
 INPUTMANAGER = InputManager(*keys)
@@ -91,29 +111,32 @@ while True:
     w.delete("all")
     camp.pinta_camp(w,wv,params) #pintar camp
 
-    for element in entitats:
-        element.pinta(w,wv)
+    for element in EQUIP1 + EQUIP2 + [ball]:
+        element.pinta(w,wv, GAMEMANAGER)
         element.fregament_desacceleracio(delta_temps, params)
         element.move(delta_temps)
         #element.pinta_fletcha(w,wv)
 
-    for ent in entitats: 
+    for ent in EQUIP1+EQUIP2: 
         ent.wall_bouncing_rutine(delta_temps, params)
-        for other in entitats:
+        for other in EQUIP1+EQUIP2 + [ball]:
             if ent is not other:
                 ent.collision_rutine(other, delta_temps, params)
             
     INPUTMANAGER.update()
 
-    if GAMEMANAGER.game_state=="SELECTING":
-        GAMEMANAGER.escull_entitat(entitats, INPUTMANAGER)
+
+    """if GAMEMANAGER.game_state=="SELECTING":
+        GAMEMANAGER.escull_entitat(EQUIP1+EQUIP2, INPUTMANAGER)
     if GAMEMANAGER.game_state=="AIMING":
-        entitats[GAMEMANAGER.selected].pinta_fletcha(w,wv)
-        entitats[GAMEMANAGER.selected].apunta_i_dispara(GAMEMANAGER, delta_temps, INPUTMANAGER, DIAMETRE)
+        GAMEMANAGER.next_kicker.pinta_fletcha(w,wv)
+        GAMEMANAGER.next_kicker.apunta_i_dispara(GAMEMANAGER, delta_temps, INPUTMANAGER, DIAMETRE)
         if GAMEMANAGER.game_state == "DORMANT" : GAMEMANAGER.game_state="SELECTING"
+    if GAMEMANAGER.game_state=="MOVING":
+        GAMEMANAGER.are_we_done_moving(EQUIP1+EQUIP2)
 
-
-
+"""
+    GAMEMANAGER.game_loop(EQUIP1, EQUIP2, ball, params, INPUTMANAGER, w, wv, delta_temps, DIAMETRE)
 
     w.update()
     

@@ -18,6 +18,9 @@ class Entitat:
     def move(self, delta_time): 
         self.x = self.x + self.vx*delta_time 
         self.y = self.y + self.vy*delta_time 
+    
+    def stop_moving(self):
+        self.vx = 0; self.vy = 0
 
     def fregament_desacceleracio(self, delta_time, params):
         self.vx = self.vx*(1-params["camp"]["coeficient_fregament"]*delta_time)
@@ -36,12 +39,12 @@ class Entitat:
         w.create_oval(bottom_esq.x, bottom_esq.y, upper_dreta.x, upper_dreta.y, outline = "red", width=2)
 
                             
-    def pinta(self, w, wv):
+    def pinta(self, w, wv, GAMEMANAGER):
         bottom_esq = wv.worldToView(WPoint(self.x-self.r,self.y-self.r))
         upper_dreta = wv.worldToView(WPoint(self.x+self.r,self.y+self.r))
         w.create_oval(bottom_esq.x, bottom_esq.y, upper_dreta.x, upper_dreta.y, fill = self.color)
 
-        if (self.selected == 1): self.pinta_seleccionat(w,wv)
+        #if (self.selected == 1 and GAMEMANAGER.game_state in ["SELECTING", "AIMING"]): self.pinta_seleccionat(w,wv)
 
 
     def distancia(self, other): 
@@ -53,8 +56,8 @@ class Entitat:
         return False
 
     def is_on_border(self, params):
-        if((self.x-self.r) < (params["camp"]["punt_inicial"]["x"]) or (self.x+self.r) >= (params["camp"]["amplada"] + params["camp"]["punt_inicial"]["x"]) or
-           (self.y-self.r) < (params["camp"]["punt_inicial"]["y"]) or (self.y+self.r) >= (params["camp"]["alçada"] + params["camp"]["punt_inicial"]["y"])):
+        if((self.x-self.r) < (params["camp"]["punt_inicial"]["x"]) or (self.x+self.r) > (params["camp"]["amplada"] + params["camp"]["punt_inicial"]["x"]) or
+           (self.y-self.r) < (params["camp"]["punt_inicial"]["y"]) or (self.y+self.r) > (params["camp"]["alçada"] + params["camp"]["punt_inicial"]["y"])):
             return True
         return False
 

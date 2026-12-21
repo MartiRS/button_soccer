@@ -2,17 +2,17 @@
     "punt_inicial":{"x":0,"y":0},
     "amplada":600,
     "alçada":1000,
-    "coeficient_fregament":0.25,
-    "radi_centre":50,
-    "area_gran":{"amplada":200,"alçada":90},
-    "area_petita":{"amplada":80,"alçada":30},
-    "porteria":{"amplada":60,"alçada":20}
+    "coeficient_fregament":0.65,
+    "radi_centre":80,
+    "area_gran":{"amplada":340,"alçada":200},
+    "area_petita":{"amplada":180,"alçada":100},
+    "porteria":{"amplada":90,"alçada":32}
 },
  "zoom":[900,1500],
- "radi_pilota":3,
+ "radi_pilota":10,
  "equips":{
     "num_jugadors":6,
-    "radi_jugador":8,
+    "radi_jugador":20,
     "equip1":{"color":"red","ataca_a_porteria":105},
     "equip2":{"color":"green","ataca_a_porteria":-5}
     }
