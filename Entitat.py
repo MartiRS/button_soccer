@@ -14,6 +14,7 @@ class Entitat:
         self.vx = vx; self.vy = vy;
         self.color = color;
         self.mass = pi * (self.r ** 2) if mass is None else mass
+        self.x0 = x; self.y0 = y
 
     def move(self, delta_time): 
         self.x = self.x + self.vx*delta_time 
@@ -29,7 +30,7 @@ class Entitat:
         #farem una comprovació per que si l'objecte va masa lent a causa del fregament es pari directament, altrament no hi hauria mai una frenada total
         #ho farem en funció de les dimensions del camp
         diametre = max(params["camp"]["amplada"] - params["camp"]["punt_inicial"]["x"] , params["camp"]["alçada"] - params["camp"]["punt_inicial"]["y"])
-        if abs(sqrt(self.vx**2 + self.vy**2)) < diametre/100:
+        if abs(sqrt(self.vx**2 + self.vy**2)) < diametre/100*5: #TODO EL *5 S'HA DE TREURE, ÉS FER PER MÉS RÀPID EL TESTING! 
             self.vx = 0
             self.vy = 0
 
@@ -49,6 +50,7 @@ class Entitat:
 
     def distancia(self, other): 
         return sqrt((self.x-other.x)**2 + (self.y-other.y)**2)
+    def dist(self,other): self.distancia(other)
                         
     def is_colliding(self,other):
         if(self.distancia(other) - self.r - other.r < 0):

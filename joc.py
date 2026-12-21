@@ -69,21 +69,22 @@ for k in range(10):
 
 rplayer = params["equips"]["radi_jugador"]
 EQUIP1 = [
-    Player(ORIGIN_X_CAMP + WIDTH_CAMP/2, ORIGIN_Y_CAMP, rplayer, color="green"),
+    Player(ORIGIN_X_CAMP + WIDTH_CAMP/2, ORIGIN_Y_CAMP + rplayer, rplayer, color="green"),
     Player(ORIGIN_X_CAMP + WIDTH_CAMP/2, ORIGIN_Y_CAMP + HEIGHT_CAMP/6, rplayer, color="green"),
     Player(ORIGIN_X_CAMP + WIDTH_CAMP/4, ORIGIN_Y_CAMP + HEIGHT_CAMP/6, rplayer, color="green"),
     Player(ORIGIN_X_CAMP + 3*WIDTH_CAMP/4, ORIGIN_Y_CAMP + HEIGHT_CAMP/6, rplayer, color="green"),
     Player(ORIGIN_X_CAMP + 2*WIDTH_CAMP/3, ORIGIN_Y_CAMP + HEIGHT_CAMP/3, rplayer, color="green"),
     Player(ORIGIN_X_CAMP + WIDTH_CAMP/3, ORIGIN_Y_CAMP + HEIGHT_CAMP/3, rplayer, color="green"),
+    Player(ORIGIN_X_CAMP + WIDTH_CAMP/3, ORIGIN_Y_CAMP + HEIGHT_CAMP/2, rplayer, color="green"),        
 ]
-
+rplayer2 = rplayer
 EQUIP2 = [
-    Player(ORIGIN_X_CAMP + WIDTH_CAMP/2, ORIGIN_Y_CAMP + HEIGHT_CAMP, rplayer, color="red"),
-    Player(ORIGIN_X_CAMP + WIDTH_CAMP/2, ORIGIN_Y_CAMP + HEIGHT_CAMP - HEIGHT_CAMP/6, rplayer, color="red"),
-    Player(ORIGIN_X_CAMP + WIDTH_CAMP/4, ORIGIN_Y_CAMP + HEIGHT_CAMP - HEIGHT_CAMP/6, rplayer, color="red"),
-    Player(ORIGIN_X_CAMP + 3*WIDTH_CAMP/4, ORIGIN_Y_CAMP + HEIGHT_CAMP - HEIGHT_CAMP/6, rplayer, color="red"),
-    Player(ORIGIN_X_CAMP + 2*WIDTH_CAMP/3, ORIGIN_Y_CAMP + HEIGHT_CAMP - HEIGHT_CAMP/3, rplayer, color="red"),
-    Player(ORIGIN_X_CAMP + WIDTH_CAMP/3, ORIGIN_Y_CAMP + HEIGHT_CAMP - HEIGHT_CAMP/3, rplayer, color="red"),
+    Player(ORIGIN_X_CAMP + WIDTH_CAMP/2, ORIGIN_Y_CAMP + HEIGHT_CAMP - rplayer, rplayer2, color="red"), 
+    Player(ORIGIN_X_CAMP + WIDTH_CAMP/2, ORIGIN_Y_CAMP + HEIGHT_CAMP - HEIGHT_CAMP/6, rplayer2, color="red"), 
+    Player(ORIGIN_X_CAMP + WIDTH_CAMP/4, ORIGIN_Y_CAMP + HEIGHT_CAMP - HEIGHT_CAMP/6, rplayer2, color="red"),
+    Player(ORIGIN_X_CAMP + 3*WIDTH_CAMP/4, ORIGIN_Y_CAMP + HEIGHT_CAMP - HEIGHT_CAMP/6, rplayer2, color="red"),
+    Player(ORIGIN_X_CAMP + 2*WIDTH_CAMP/3, ORIGIN_Y_CAMP + HEIGHT_CAMP - HEIGHT_CAMP/3, rplayer2, color="red"),
+    Player(ORIGIN_X_CAMP + WIDTH_CAMP/3, ORIGIN_Y_CAMP + HEIGHT_CAMP - HEIGHT_CAMP/3, rplayer2, color="red")
 ]
 
 ball = Ball(ORIGIN_X_CAMP + WIDTH_CAMP/2, ORIGIN_Y_CAMP + HEIGHT_CAMP/2, params["radi_pilota"], color="brown")
@@ -111,32 +112,8 @@ while True:
     w.delete("all")
     camp.pinta_camp(w,wv,params) #pintar camp
 
-    for element in EQUIP1 + EQUIP2 + [ball]:
-        element.pinta(w,wv, GAMEMANAGER)
-        element.fregament_desacceleracio(delta_temps, params)
-        element.move(delta_temps)
-        #element.pinta_fletcha(w,wv)
-
-    for ent in EQUIP1+EQUIP2: 
-        ent.wall_bouncing_rutine(delta_temps, params)
-        for other in EQUIP1+EQUIP2 + [ball]:
-            if ent is not other:
-                ent.collision_rutine(other, delta_temps, params)
-            
-    INPUTMANAGER.update()
-
-
-    """if GAMEMANAGER.game_state=="SELECTING":
-        GAMEMANAGER.escull_entitat(EQUIP1+EQUIP2, INPUTMANAGER)
-    if GAMEMANAGER.game_state=="AIMING":
-        GAMEMANAGER.next_kicker.pinta_fletcha(w,wv)
-        GAMEMANAGER.next_kicker.apunta_i_dispara(GAMEMANAGER, delta_temps, INPUTMANAGER, DIAMETRE)
-        if GAMEMANAGER.game_state == "DORMANT" : GAMEMANAGER.game_state="SELECTING"
-    if GAMEMANAGER.game_state=="MOVING":
-        GAMEMANAGER.are_we_done_moving(EQUIP1+EQUIP2)
-
-"""
     GAMEMANAGER.game_loop(EQUIP1, EQUIP2, ball, params, INPUTMANAGER, w, wv, delta_temps, DIAMETRE)
+    #print(f"HOLAA")
 
     w.update()
     
