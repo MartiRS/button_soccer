@@ -9,6 +9,7 @@ class Ball(Entitat):
     def pilota_esta_fora_lateral(self, params):
         if((self.x-self.r) < (params["camp"]["punt_inicial"]["x"]) or 
            (self.x+self.r) > (params["camp"]["amplada"] + params["camp"]["punt_inicial"]["x"])):
+            print(f'FORA DESDE BALL.PY')
             return True
         return False
         

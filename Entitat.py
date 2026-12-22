@@ -147,15 +147,13 @@ class Entitat:
         return math.degrees(math.atan2(dy, dx))
 
     def i_smell_flee_from_me(self, other, distance_to_flee):
-        dx = other.x - self.x
-        dy = other.y - self.y
         dist = self.dist(other)
 
-        if dist <= distance_to_flee:
+        if dist <= distance_to_flee and distance_to_flee > (self.r + other.r):
             if dist == 0:
                 angle_away = random.uniform(-math.pi, math.pi)
             else:
-                angle_away = math.atan2(dy, dx)
+                angle_away = math.atan2(other.y - self.y, other.x - self.x)
 
             other.x = self.x + math.cos(angle_away) * distance_to_flee
             other.y = self.y + math.sin(angle_away) * distance_to_flee

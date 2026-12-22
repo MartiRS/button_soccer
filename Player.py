@@ -55,8 +55,8 @@ class Player(Entitat):
         if INPUTMANAGER.just_pressed("space") == True:
             #print(f'a dormir!')
             GAMEMANAGER.set_game_state("MOVING")
-            if GAMEMANAGER.last_team_who_kicked == 2: GAMEMANAGER.last_team_who_kicked = 1
-            else: GAMEMANAGER.last_team_who_kicked = 2
+            if GAMEMANAGER.last_team_who_kicked == 1: GAMEMANAGER.last_team_who_kicked = 2
+            else: GAMEMANAGER.last_team_who_kicked = 1
 
     def apunta_i_dispara(self,GAMEMANAGER,dt, INPUTMANAGER, DIAMETER):
         self.modula_fletcha(GAMEMANAGER,dt, INPUTMANAGER)

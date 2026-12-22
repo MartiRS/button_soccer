@@ -106,6 +106,16 @@ while True:
         wv.translateWindow(0,10)
     if keyboard.is_pressed("down arrow"): #per la a poses "a"
         wv.translateWindow(0,-10)
+
+
+    if keyboard.is_pressed("h"): #per la a poses "a"
+        ball.x += -6
+    if keyboard.is_pressed("k"): #per la a poses "a"
+        ball.x += 6
+    if keyboard.is_pressed("u"): #per la a poses "a"
+        ball.y += 6
+    if keyboard.is_pressed("j"): #per la a poses "a"
+        ball.y += -6  
     
     
     #pintar la pantalla 

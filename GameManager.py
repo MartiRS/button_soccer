@@ -66,7 +66,7 @@ class GameManager:
     def check_fora_i_corner(self, equip1, equip2, ball, params):
         if ball.pilota_esta_fora_lateral(params):
             self.set_game_state("FORA")
-            print(f"FORA PER CULPA DE EQUIP {self.last_team_who_kicked}")
+            print(f"FORA PER CULPA DE EQUIP {self.last_team_who_kicked}") #TODO DEBUGG
             for k in equip1+equip2: k.stop_moving()
             ball.stop_moving()
         if ball.pilota_surt_per_flow_corner(params):
@@ -98,21 +98,8 @@ class GameManager:
 
         ball.x = params["camp"]["punt_inicial"]["x"]+ params["camp"]["amplada"]/2 + sig*(params["camp"]["amplada"]/2 - ball.r) #pilota al borde del camp com toca
                         
-
-        closer = 0; distt = 10e9
-        if self.last_team_who_kicked == 1:
-            for j in equip2: 
-                if ball.dist(j) < distt: closer = j; distt = ball.dist(j)              
-            self.next_kicker = closer #ara els oponents tiraràn sí o sí des de fora   
-        else: 
-            for j in equip1: 
-                if ball.dist(j)< distt: closer = j; distt = ball.dist(j)
-            self.next_kicker = closer #tu també començaràs tirant per aquest 
-
-        radi_prudencial = 14*ball.r
-        for k in equip1 + equip2:
-            k.stop_moving()
-            ball.i_smell_flee_from_me(k,radi_prudencial)
+        radi_prudencial = 5*ball.r + 5*params["equips"]["radi_jugador"]
+        closer = self.pick_chosen_and_smelly_ball(equip1, equip2, ball, radi_prudencial)
         
         #ara tenim guardat a closer el jugador de l'equip contrari més proper a la pilota, qui ara 
         #farem que es transporti al costat de la pilota per preparar-se per xutar 
@@ -122,31 +109,56 @@ class GameManager:
 
         self.set_game_state("AIMING")
 
+    def pick_chosen_and_smelly_ball(self, equip1, equip2, ball, radi_prudencial):
+        closer = None
+        distt = 10e9
+        if self.last_team_who_kicked == 1:
+            for j in equip2: 
+                if ball.dist(j) < distt: closer = j; distt = ball.dist(j)              
+            self.next_kicker = closer #ara els oponents tiraràn sí o sí des de fora   
+        else: 
+            for j in equip1: 
+                if ball.dist(j)< distt: closer = j; distt = ball.dist(j)
+            self.next_kicker = closer #tu també començaràs tirant per aquest 
+
+        for k in equip1 + equip2:
+            k.stop_moving()
+            ball.i_smell_flee_from_me(k,radi_prudencial)
+
+        return closer
 
     def check_falta(self, equip1, equip2, ball):
         if self.ball_touched_this_kick == 0:
             for k in equip1:
                 for q in equip2:
                     if k.dist(q) <= k.r + q.r:
-                        self.set_game_state("FALTA")
-                        break
+                        if self.game_state != "FALTA": self.set_game_state("FALTA")
+                        if self.last_team_who_kicked == 1: q.i_smell_flee_from_me(k,1.05*(q.r+k.r))
+                        else: k.i_smell_flee_from_me(q,1.05*(q.r+k.r)) #separació de respecte!!
+                        
+
         if self.game_state =="FALTA":
             for k in equip1+equip2: k.stop_moving()
 
     def rutina_de_falta(self, equip1, equip2, ball, params):
-        try: extra = equip1[0].radi
-        except: extra = 0
-        radi_prudencial = (params["camp"]["area_gran"]["alçada"]-params["camp"]["area_petita"]["alçada"] + ball.r + extra)
+        radi_prudencial = (params["camp"]["area_gran"]["alçada"]-params["camp"]["area_petita"]["alçada"] + ball.r + params["equips"]["radi_jugador"])
         ball.x = params["camp"]["punt_inicial"]["x"] + params["camp"]["amplada"]/2
         if self.last_team_who_kicked == 1:
             ball.y = params["camp"]["punt_inicial"]["y"] + params["camp"]["area_gran"]["alçada"]
         if self.last_team_who_kicked == 2:
             ball.y = params["camp"]["punt_inicial"]["y"] + params["camp"]["alçada"] - params["camp"]["area_gran"]["alçada"]
-        for k in equip1 + equip2:
-            k.stop_moving()
-            ball.i_smell_flee_from_me(k,radi_prudencial)
 
-        self.set_game_state("SELECTING")
+        #radi_prudencial = 5*ball.r + 5*params["equips"]["radi_jugador"]
+        closer = self.pick_chosen_and_smelly_ball(equip1, equip2, ball, radi_prudencial)
+                
+                #ara tenim guardat a closer el jugador de l'equip contrari més proper a la pilota, qui ara 
+                #farem que es transporti al costat de la pilota per preparar-se per xutar 
+        if self.last_team_who_kicked == 1: sig = 1
+        else: sig = -1
+        closer.x = ball.x
+        closer.y = ball.y + sig*(2*params["equips"]["radi_jugador"] + ball.r) #pel corner
+        
+        self.set_game_state("AIMING")        
 
     def game_loop(self, equip1, equip2, ball, params, INPUTMANAGER, w, wv, delta_temps, DIAMETRE):
         print(f'GameState: {self.game_state}, last thrower = {self.last_team_who_kicked}')
@@ -154,7 +166,16 @@ class GameManager:
             element.pinta(w,wv, self)
             element.fregament_desacceleracio(delta_temps, params)
             element.move(delta_temps)
-                            
+
+        """for ent in equip1+equip2: 
+            for other in equip1+equip2:
+                if ent is not other:
+                    ent.collision_rutine(other, delta_temps, params)
+        for ent in equip1 + equip2:
+            if ball.is_colliding(ent) == True: 
+                ball.activate_collision(ent)
+                self.ball_touched_this_kick = 1"""
+
         INPUTMANAGER.update()
 
         if self.game_state=="SELECTING":
@@ -164,6 +185,7 @@ class GameManager:
                 self.set_game_state("AIMING")
 
         if self.game_state=="AIMING":
+            if self.ball_touched_this_kick == 1: self.ball_touched_this_kick = 0
             if self.last_team_who_kicked == 1: 
                 self.enemy_throw(equip2, DIAMETRE)
             else: 
@@ -179,7 +201,7 @@ class GameManager:
             for ent in equip1 + equip2:
                 if ball.is_colliding(ent) == True: 
                     ball.activate_collision(ent)
-                    self.ball_touched_this_kick = 1
+                    self.ball_touched_this_kick = 1 
 
         if self.game_state =="FORA" or self.game_state == "CORNER":
             self.rutina_fora_de_joc_i_corner(equip1, equip2, ball, params)
@@ -200,10 +222,9 @@ class GameManager:
             if self.team_who_just_scored == 2: self.last_team_who_kicked = 2
 
     def rutina_de_dispara(self, delta_temps, INPUTMANAGER, DIAMETRE, w, wv):
-        if self.ball_touched_this_kick == 1: self.ball_touched_this_kick = 0
         self.next_kicker.pinta_fletcha(w,wv)
         self.next_kicker.apunta_i_dispara(self, delta_temps, INPUTMANAGER, DIAMETRE)
-        #en acabar el dispar, això posa el game_state a MOVING i updatea últim tirador. A més, fa next_kicker a none
+        #en acabar el dispar, això posa el game_state a MOVING i el self.last_team_who_kicked . A més, fa next_kicker a none
 
     def enemy_throw(self, equip2, DIAMETRE):
         self.ball_touched_this_kick = 0
@@ -214,7 +235,6 @@ class GameManager:
             equip2[random.randint(1,len(equip2)-1)].random_throw(self, DIAMETRE)
         self.last_team_who_kicked = 2
         self.set_game_state("MOVING")
-        self.last_team_who_kicked = 2
     
 
 
