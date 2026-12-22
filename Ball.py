@@ -26,14 +26,15 @@ class Ball(Entitat):
             self.y+self.r > params["camp"]["punt_inicial"]["y"] + params["camp"]["alçada"]):
             GAMEMANAGER.team_who_just_scored = 1
             GAMEMANAGER.goals_team1 += 1
-            GAMEMANAGER.game_state="GOAL"
+            GAMEMANAGER.set_game_state("GOAL")
+
 
         if (self.x+self.r < params["camp"]["punt_inicial"]["x"]+ params["camp"]["amplada"]/2 + params["camp"]["porteria"]["amplada"]/2 and
             self.x-self.r > params["camp"]["punt_inicial"]["x"]+ params["camp"]["amplada"]/2 - params["camp"]["porteria"]["amplada"]/2 and
             self.y-self.r < params["camp"]["punt_inicial"]["y"]):
             GAMEMANAGER.team_who_just_scored = 2
             GAMEMANAGER.goals_team2 += 1
-            GAMEMANAGER.game_state="GOAL"
+            GAMEMANAGER.set_game_state("GOAL")
 
 
 

@@ -6,7 +6,7 @@ import tkinter as tk
 import random
 
 class Player(Entitat):
-    def __init__(self, x, y, r, vx=0, vy=0, color = "cyan", mass=None, selected=0, angle_de_tir = 270, potencia = 5, last_kicker=0):
+    def __init__(self, x, y, r, vx=0, vy=0, color = "cyan", mass=None, selected=0, angle_de_tir = 0, potencia = 5, last_kicker=0): #TODO 90 angle de tir
         super().__init__(x, y, r, vx, vy, color, mass)
         self.selected = selected
         self.angle_de_tir = angle_de_tir
@@ -54,20 +54,19 @@ class Player(Entitat):
 
         if INPUTMANAGER.just_pressed("space") == True:
             #print(f'a dormir!')
-            GAMEMANAGER.game_state = "MOVING"
+            GAMEMANAGER.set_game_state("MOVING")
             if GAMEMANAGER.last_team_who_kicked == 2: GAMEMANAGER.last_team_who_kicked = 1
             else: GAMEMANAGER.last_team_who_kicked = 2
 
     def apunta_i_dispara(self,GAMEMANAGER,dt, INPUTMANAGER, DIAMETER):
         self.modula_fletcha(GAMEMANAGER,dt, INPUTMANAGER)
-        if(GAMEMANAGER.game_state == "MOVING"): self.impulse(DIAMETER)
+        if(GAMEMANAGER.game_state == "MOVING"): 
+            self.impulse(DIAMETER)
+            GAMEMANAGER.next_kicker = None
 
 
     def random_throw(self, GAMEMANAGER, DIAMETER):
         self.potencia = random.uniform(1,10)
         self.angle_de_tir = random.uniform(0,359.99)
         self.impulse(DIAMETER)
-        GAMEMANAGER.game_state = "MOVING"
-        if GAMEMANAGER.last_team_who_kicked == 2: GAMEMANAGER.last_team_who_kicked = 1
-        else: GAMEMANAGER.last_team_who_kicked = 2
         

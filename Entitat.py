@@ -5,7 +5,8 @@ from worldview.WPoint import *
 from worldview.WorldView import * 
 
 import keyboard
-
+import random
+import math
 
 class Entitat: 
     def __init__(self, x, y, r, vx=0, vy=0, color = "blue", mass=None):
@@ -50,7 +51,7 @@ class Entitat:
 
     def distancia(self, other): 
         return sqrt((self.x-other.x)**2 + (self.y-other.y)**2)
-    def dist(self,other): self.distancia(other)
+    def dist(self,other): return self.distancia(other)
                         
     def is_colliding(self,other):
         if(self.distancia(other) - self.r - other.r < 0):
@@ -91,6 +92,31 @@ class Entitat:
         other.x = other.x + dirx*m1/(m1+m2)*extra
         other.y = other.y + diry*m1/(m1+m2)*extra 
 
+    def activate_column_collision(self, column): #TODO CODI ADAPTAT AMB IA, SI DE CAS JA EL REFARÉ JO EN UN FUTUR
+        #PER ARA NO SÉ SI EL FARÉ SERVIR, EL DEIXO AQUÍ QUE NO MOLESTA
+        dx = self.x - column.x
+        dy = self.y - column.y
+        dist = sqrt(dx**2 + dy**2)
+        if dist == 0:
+            return
+
+        # Normal unit vector pointing from column -> self
+        nx = dx / dist
+        ny = dy / dist
+
+        # Only resolve if moving toward the column (v · n < 0)
+        vn = self.vx * nx + self.vy * ny
+        if vn < 0:
+            # Elastic reflection against an immovable circle (m2 -> inf)
+            self.vx -= 2 * vn * nx
+            self.vy -= 2 * vn * ny
+
+        # Pushback: move only self out of the column
+        extra = (self.r + column.r) - dist
+        if extra > 0:
+            self.x += nx * extra
+            self.y += ny * extra
+
     def activate_border_collision(self, params):
         #fem el canvi pertinent de velocitats i afegim el pushback per treure de fora i evitar bugs
         if((self.x+self.r) > (params["camp"]["amplada"] + params["camp"]["punt_inicial"]["x"])):
@@ -114,6 +140,25 @@ class Entitat:
     def wall_bouncing_rutine(self, delta_time, params):
         if self.is_on_border(params) == True:
             self.activate_border_collision(params)
+
+    def give_angle_from_self_to_other(self, other):
+        dx = other.x - self.x
+        dy = other.y - self.y
+        return math.degrees(math.atan2(dy, dx))
+
+    def i_smell_flee_from_me(self, other, distance_to_flee):
+        dx = other.x - self.x
+        dy = other.y - self.y
+        dist = self.dist(other)
+
+        if dist <= distance_to_flee:
+            if dist == 0:
+                angle_away = random.uniform(-math.pi, math.pi)
+            else:
+                angle_away = math.atan2(dy, dx)
+
+            other.x = self.x + math.cos(angle_away) * distance_to_flee
+            other.y = self.y + math.sin(angle_away) * distance_to_flee
 
 
         
