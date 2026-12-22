@@ -59,13 +59,13 @@ w.pack()
 camp = Camp(ORIGIN_X_CAMP,ORIGIN_Y_CAMP,ORIGIN_X_CAMP+WIDTH_CAMP,ORIGIN_Y_CAMP+HEIGHT_CAMP)
 
 
-"""entitats = list()
-rmax = 55
-mux = 0.4
-for k in range(10):
-    entitats.append(Player(random.uniform(ORIGIN_X_CAMP+rmax, ORIGIN_X_CAMP+WIDTH_CAMP-rmax),random.uniform(ORIGIN_Y_CAMP+rmax, ORIGIN_Y_CAMP+HEIGHT_CAMP-rmax),
-                            random.uniform(10,rmax),random.uniform(mux*2*60,mux*2*160),random.uniform(mux*2*60,mux*2*240)))
-   """ 
+NUM_JUGADORS = params["equips"]["num_jugadors"]
+JUGADORS_FRONT_ROW = (NUM_JUGADORS - 1) // 2 #DIVISIÓ ENTERA! 
+JUGADORS_BACK_ROW = (NUM_JUGADORS - 1) // 2 + (NUM_JUGADORS - 1)%2
+JOGADORS_A_PORTERIA = 1
+
+
+
 
 rplayer = params["equips"]["radi_jugador"]
 EQUIP1 = [
