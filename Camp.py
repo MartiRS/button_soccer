@@ -10,7 +10,17 @@ class Camp:
     def pinta(self, w, wv):
         p1 = wv.worldToView(self.pmin)
         p2 = wv.worldToView(self.pmax)
-        w.create_rectangle(p1.x,p1.y,p2.x,p2.y)
+        w.create_rectangle(p1.x,p1.y,p2.x,p2.y,fill="#B6FF62",)
+
+    def pinta_bouncy_border(self,w,wv,params):
+        RPlayer = params["equips"]["radi_jugador"]
+        RBall = params["radi_pilota"]
+        pmin= WPoint(self.pmin.x-2*(RPlayer+RBall),self.pmin.y-2*(RPlayer+RBall))
+        pmax= WPoint(self.pmax.x+2*(RPlayer+RBall),self.pmax.y+2*(RPlayer+RBall))
+        p1 = wv.worldToView(pmin)
+        p2 = wv.worldToView(pmax)
+        w.create_rectangle(p1.x,p1.y,p2.x,p2.y,outline="red",fill="#96FF1E")
+
     
     def linia_central(self, w, wv):
         p1 = wv.worldToView(self.pmin)
@@ -54,11 +64,12 @@ class Camp:
         p2down = wv.worldToView(WPoint(mid_x+width/2, self.pmin.y-height))
         p1up = wv.worldToView(WPoint(mid_x-width/2,self.pmax.y))
         p2up = wv.worldToView(WPoint(mid_x+width/2, self.pmax.y+height))
-        w.create_rectangle(p1down.x,p1down.y,p2down.x,p2down.y) #avall
-        w.create_rectangle(p1up.x,p1up.y,p2up.x,p2up.y) #amunt
+        w.create_rectangle(p1down.x,p1down.y,p2down.x,p2down.y,fill="#E4FFC5") #avall
+        w.create_rectangle(p1up.x,p1up.y,p2up.x,p2up.y,fill="#E4FFC5") #amunt
         
 
     def pinta_camp(self,w,wv,params):
+        self.pinta_bouncy_border(w, wv, params)
         self.pinta(w, wv)
         self.linia_central(w, wv)
         self.cercle_central(w, wv,params)

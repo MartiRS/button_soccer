@@ -25,9 +25,21 @@ class GameManager:
 
         self.next_kicker = None
 
+        self.buffer = 0  #si buffer >0, la màquina no farà res mentre si resta els dt fins a arribar a zero
+
+        self.banner_text = ""
+        self.banner_timer = 0
+
     def set_game_state(self, game_state):
+        if self.game_state == "MOVING" and self.last_team_who_kicked == 1 and game_state!="MOVING": 
+            self.buffer = 2 #temps que triga la màquina a tirar
         self.old_game_state = self.game_state
         self.game_state = game_state
+
+        if game_state in ["GOAL", "FALTA", "CORNER", "FORA"]:
+            self.banner_text = f"{game_state}!"
+            self.banner_timer = 1.5  #temps que el banner es queda en pantalla
+
 
     def escull_entitat(self, equip1, equip2, INPUTMANAGER):
             if self.last_team_who_kicked == 1: jugadors = equip2; print(f'ENEMIC ESCULLINT ENTITAT? HUH?')
@@ -61,7 +73,8 @@ class GameManager:
                    if j.vx != 0 or j.vy != 0: is_anyone_moving = 1
             if ball != None: 
                 if ball.vx != 0 or ball.vy != 0: is_anyone_moving = 1
-            if is_anyone_moving == 0: self.set_game_state("SELECTING")
+            if is_anyone_moving == 0: 
+                self.set_game_state("SELECTING")
 
     def check_fora_i_corner(self, equip1, equip2, ball, params):
         if ball.pilota_esta_fora_lateral(params):
@@ -123,8 +136,10 @@ class GameManager:
 
         for k in equip1 + equip2:
             k.stop_moving()
+            k.selected = 0
             ball.i_smell_flee_from_me(k,radi_prudencial)
-
+        
+        self.next_kicker.selected = 1
         return closer
 
     def check_falta(self, equip1, equip2, ball):
@@ -187,14 +202,14 @@ class GameManager:
         if self.game_state=="AIMING":
             if self.ball_touched_this_kick == 1: self.ball_touched_this_kick = 0
             if self.last_team_who_kicked == 1: 
-                self.enemy_throw(equip2, DIAMETRE)
+                self.enemy_throw(equip2, DIAMETRE, delta_temps, ball, params)
             else: 
                 self.rutina_de_dispara(delta_temps, INPUTMANAGER, DIAMETRE, w, wv)
 
         if self.game_state=="MOVING":
             self.while_moving_checks(equip1, equip2, ball, params)            
             for ent in equip1+equip2: 
-                #ent.wall_bouncing_rutine(delta_temps, params)
+                ent.outer_wall_bouncing_rutine(delta_temps, params)
                 for other in equip1+equip2:
                     if ent is not other:
                         ent.collision_rutine(other, delta_temps, params)
@@ -226,16 +241,84 @@ class GameManager:
         self.next_kicker.apunta_i_dispara(self, delta_temps, INPUTMANAGER, DIAMETRE)
         #en acabar el dispar, això posa el game_state a MOVING i el self.last_team_who_kicked . A més, fa next_kicker a none
 
-    def enemy_throw(self, equip2, DIAMETRE):
-        self.ball_touched_this_kick = 0
-        if self.next_kicker != None: 
-            self.next_kicker.random_throw(self, DIAMETRE)
-            self.next_kicker = None
+    def enemy_throw(self, equip2, DIAMETRE, delta_temps, ball, params):
+        if self.buffer > 0:
+            if self.next_kicker == None:  
+                if self.buffer%0.25 < delta_temps:    
+                    for k in equip2: k.selected = 0
+                    equip2[random.randint(1,len(equip2)-1)].selected = 1
+            else: 
+                self.next_kicker.selected = 1
+            self.buffer -= delta_temps
+            if self.buffer <= 0: 
+                self.buffer = 0
+                for k in equip2: k.selected = 0
         else:
-            equip2[random.randint(1,len(equip2)-1)].random_throw(self, DIAMETRE)
-        self.last_team_who_kicked = 2
-        self.set_game_state("MOVING")
-    
+            self.ball_touched_this_kick = 0
+            if self.next_kicker != None: 
+                self.next_kicker.intelligent_throw(self, DIAMETRE, ball, params)
+                self.next_kicker = None
+            else:
+                equip2[random.randint(1,len(equip2)-1)].intelligent_throw(self, DIAMETRE, ball, params)
+            self.last_team_who_kicked = 2
+            self.set_game_state("MOVING")
+        
+    def pinta_hud(self, w, delta_temps, params):
+        #Atés que no conec la sintaxi del que envolta el fer el hud, he fet aquesta rutina amb IA (Gemini)
+        # Read real canvas size (fallback to params if window hasn't rendered frame 1 yet)
+        cw = w.winfo_width()
+        ch = w.winfo_height()
+        if cw <= 1 or ch <= 1:
+            cw = 600
+            ch = int(600 * params["zoom"][1] / params["zoom"][0])
+
+        # Base scale reference on the smaller dimension so text never overflows narrow or short windows
+        min_dim = min(cw, ch)
+
+        # --- 1. SCOREBOARD (Top-Center) ---
+        score_font_size = max(10, int(min_dim * 0.025))
+        sb_half_w = min(cw * 0.45, score_font_size * 12)
+        sb_top = ch * 0.015
+        sb_bottom = sb_top + score_font_size * 2.2
+        sb_center_y = (sb_top + sb_bottom) / 2
+
+        score_text = f"HUMÀ: {self.goals_team1}   -   {self.goals_team2} :BOT"
+
+        w.create_rectangle(
+            cw / 2 - sb_half_w, sb_top,
+            cw / 2 + sb_half_w, sb_bottom,
+            fill="black", outline="white", width=max(1, int(min_dim * 0.003))
+        )
+        w.create_text(
+            cw / 2, sb_center_y,
+            text=score_text,
+            fill="white",
+            font=("Arial", score_font_size, "bold")
+        )
+
+        # --- 2. EVENT BANNER (Screen Center) ---
+        if self.banner_timer > 0:
+            self.banner_timer -= delta_temps
+
+            banner_font_size = max(14, int(min_dim * 0.05))
+            bn_half_w = min(cw * 0.45, banner_font_size * 6)
+            bn_half_h = banner_font_size * 1.3
+
+            w.create_rectangle(
+                cw / 2 - bn_half_w, ch / 2 - bn_half_h,
+                cw / 2 + bn_half_w, ch / 2 + bn_half_h,
+                fill="#111111", outline="yellow", width=max(2, int(min_dim * 0.005))
+            )
+            w.create_text(
+                cw / 2, ch / 2,
+                text=self.banner_text,
+                fill="yellow",
+                font=("Arial", banner_font_size, "bold")
+            )
+
+            if self.banner_timer <= 0:
+                self.banner_text = ""
+
 
 
 

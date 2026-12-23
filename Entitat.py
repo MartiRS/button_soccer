@@ -36,9 +36,9 @@ class Entitat:
             self.vy = 0
 
     def pinta_seleccionat(self, w, wv):
-        bottom_esq = wv.worldToView(WPoint(self.x-self.r-3,self.y-self.r-3))
-        upper_dreta = wv.worldToView(WPoint(self.x+self.r+3,self.y+self.r+3))
-        w.create_oval(bottom_esq.x, bottom_esq.y, upper_dreta.x, upper_dreta.y, outline = "red", width=2)
+        bottom_esq = wv.worldToView(WPoint(self.x-1.15*self.r,self.y-1.15*self.r))
+        upper_dreta = wv.worldToView(WPoint(self.x+1.15*self.r,self.y+1.15*self.r))
+        w.create_oval(bottom_esq.x, bottom_esq.y, upper_dreta.x, upper_dreta.y, outline = "red", width=self.r/10)
 
                             
     def pinta(self, w, wv, GAMEMANAGER):
@@ -61,6 +61,15 @@ class Entitat:
     def is_on_border(self, params):
         if((self.x-self.r) < (params["camp"]["punt_inicial"]["x"]) or (self.x+self.r) > (params["camp"]["amplada"] + params["camp"]["punt_inicial"]["x"]) or
            (self.y-self.r) < (params["camp"]["punt_inicial"]["y"]) or (self.y+self.r) > (params["camp"]["alçada"] + params["camp"]["punt_inicial"]["y"])):
+            return True
+        return False
+
+    def is_on_outer_border(self,params):
+        RPlayer = params["equips"]["radi_jugador"]
+        RBall = params["radi_pilota"]
+        #NOTA: outer border el el borde vermell q suma 2*(RPlayer+RBall)
+        if((self.x-self.r) < (params["camp"]["punt_inicial"]["x"]-2*(RPlayer+RBall)) or (self.x+self.r) > (params["camp"]["amplada"] + params["camp"]["punt_inicial"]["x"]+2*(RPlayer+RBall)) or
+           (self.y-self.r) < (params["camp"]["punt_inicial"]["y"]-2*(RPlayer+RBall)) or (self.y+self.r) > (params["camp"]["alçada"] + params["camp"]["punt_inicial"]["y"]+2*(RPlayer+RBall))):
             return True
         return False
 
@@ -92,30 +101,6 @@ class Entitat:
         other.x = other.x + dirx*m1/(m1+m2)*extra
         other.y = other.y + diry*m1/(m1+m2)*extra 
 
-    def activate_column_collision(self, column): #TODO CODI ADAPTAT AMB IA, SI DE CAS JA EL REFARÉ JO EN UN FUTUR
-        #PER ARA NO SÉ SI EL FARÉ SERVIR, EL DEIXO AQUÍ QUE NO MOLESTA
-        dx = self.x - column.x
-        dy = self.y - column.y
-        dist = sqrt(dx**2 + dy**2)
-        if dist == 0:
-            return
-
-        # Normal unit vector pointing from column -> self
-        nx = dx / dist
-        ny = dy / dist
-
-        # Only resolve if moving toward the column (v · n < 0)
-        vn = self.vx * nx + self.vy * ny
-        if vn < 0:
-            # Elastic reflection against an immovable circle (m2 -> inf)
-            self.vx -= 2 * vn * nx
-            self.vy -= 2 * vn * ny
-
-        # Pushback: move only self out of the column
-        extra = (self.r + column.r) - dist
-        if extra > 0:
-            self.x += nx * extra
-            self.y += ny * extra
 
     def activate_border_collision(self, params):
         #fem el canvi pertinent de velocitats i afegim el pushback per treure de fora i evitar bugs
@@ -131,6 +116,24 @@ class Entitat:
         if((self.y-self.r) < (params["camp"]["punt_inicial"]["y"])):
                 self.vy = -self.vy
                 self.y = params["camp"]["punt_inicial"]["y"] + self.r
+
+    def activate_outer_border_collision(self, params):
+        RPlayer = params["equips"]["radi_jugador"]
+        RBall = params["radi_pilota"]
+        #NOTA: outer border el el borde vermell q suma 2*(RPlayer+RBall)
+        #fem el canvi pertinent de velocitats i afegim el pushback per treure de fora i evitar bugs
+        if((self.x+self.r) > (params["camp"]["amplada"] + params["camp"]["punt_inicial"]["x"]+2*(RPlayer+RBall))):
+            self.vx = -self.vx
+            self.x = params["camp"]["amplada"] + params["camp"]["punt_inicial"]["x"]+2*(RPlayer+RBall) - self.r
+        if((self.x-self.r) < (params["camp"]["punt_inicial"]["x"]-2*(RPlayer+RBall))):
+            self.vx = -self.vx
+            self.x = params["camp"]["punt_inicial"]["x"] -2*(RPlayer+RBall) + self.r
+        if((self.y+self.r) > (params["camp"]["alçada"] + params["camp"]["punt_inicial"]["y"]+2*(RPlayer+RBall))):
+                self.vy = -self.vy
+                self.y = params["camp"]["alçada"] + params["camp"]["punt_inicial"]["y"]+2*(RPlayer+RBall) - self.r
+        if((self.y-self.r) < (params["camp"]["punt_inicial"]["y"]-2*(RPlayer+RBall))):
+                self.vy = -self.vy
+                self.y = params["camp"]["punt_inicial"]["y"]-2*(RPlayer+RBall) + self.r
                             
                 
     def collision_rutine(self, other, delta_time, params):
@@ -140,11 +143,21 @@ class Entitat:
     def wall_bouncing_rutine(self, delta_time, params):
         if self.is_on_border(params) == True:
             self.activate_border_collision(params)
-
-    def give_angle_from_self_to_other(self, other):
-        dx = other.x - self.x
-        dy = other.y - self.y
+    def outer_wall_bouncing_rutine(self, delta_time, params):
+        if self.is_on_outer_border(params) == True:
+            self.activate_outer_border_collision(params)
+    
+    
+    def give_angle_from_self_to_coordinates(self, x, y):
+        dx = x - self.x
+        dy = y - self.y
         return math.degrees(math.atan2(dy, dx))
+    
+    def give_angle_from_self_to_other(self, other):
+        return self.give_angle_from_self_to_coordinates(other.x, other.y)
+        """        dx = other.x - self.x
+        dy = other.y - self.y
+        return math.degrees(math.atan2(dy, dx))"""
 
     def i_smell_flee_from_me(self, other, distance_to_flee):
         dist = self.dist(other)

@@ -11,10 +11,11 @@
  "zoom":[900,1500],
  "radi_pilota":10,
  "equips":{
-    "num_jugadors":6,
+    "num_jugadors":8,
     "radi_jugador":20,
     "equip1":{"color":"red","ataca_a_porteria":105},
     "equip2":{"color":"green","ataca_a_porteria":-5}
-    }
+    },
+ "bot_miss_probability": 0.1
 }
 
