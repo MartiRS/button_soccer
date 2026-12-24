@@ -11,10 +11,12 @@ import keyboard
 from Entitat import * 
 
 class GameManager: 
-    def __init__(self, game_state="SELECTING"): 
+    def __init__(self, game_state="SELECTING", meta_game_state="MENU"): 
         #DORMANT, SELECTING, AIMING, MOVING, FORA, CORNER, FALTA, GOAL
         self.game_state = game_state  #1 si estem seleccionant, 0 si no 
         self.old_game_state = self.game_state
+
+        self.meta_game_state = meta_game_state #MENU, GAME
 
         self.selected = 0
         self.last_team_who_kicked = 2
@@ -30,6 +32,9 @@ class GameManager:
         self.banner_text = ""
         self.banner_timer = 0
 
+        self.camera_locked_on_ball  = True
+
+
     def set_game_state(self, game_state):
         if self.game_state == "MOVING" and self.last_team_who_kicked == 1 and game_state!="MOVING": 
             self.buffer = 2 #temps que triga la màquina a tirar
@@ -37,7 +42,10 @@ class GameManager:
         self.game_state = game_state
 
         if game_state in ["GOAL", "FALTA", "CORNER", "FORA"]:
-            self.banner_text = f"{game_state}!"
+            if self.game_state == "GOAL":
+                self.banner_text = f"GOOOOOOL!"
+            else:
+                self.banner_text = f"{game_state}!"
             self.banner_timer = 1.5  #temps que el banner es queda en pantalla
 
 
@@ -175,23 +183,17 @@ class GameManager:
         
         self.set_game_state("AIMING")        
 
-    def game_loop(self, equip1, equip2, ball, params, INPUTMANAGER, w, wv, delta_temps, DIAMETRE):
+    def game_loop(self, equip1, equip2, ball, params, INPUTMANAGER, w, wv, delta_temps, DIAMETRE, camp):
+
+        camp.pinta_camp(w,wv,params) #pintar camp
         print(f'GameState: {self.game_state}, last thrower = {self.last_team_who_kicked}')
+
+
         for element in equip1 + equip2 + [ball]:
             element.pinta(w,wv, self)
             element.fregament_desacceleracio(delta_temps, params)
             element.move(delta_temps)
 
-        """for ent in equip1+equip2: 
-            for other in equip1+equip2:
-                if ent is not other:
-                    ent.collision_rutine(other, delta_temps, params)
-        for ent in equip1 + equip2:
-            if ball.is_colliding(ent) == True: 
-                ball.activate_collision(ent)
-                self.ball_touched_this_kick = 1"""
-
-        INPUTMANAGER.update()
 
         if self.game_state=="SELECTING":
             if self.last_team_who_kicked == 2:
@@ -226,6 +228,23 @@ class GameManager:
 
         if self.game_state=="GOAL":
             self.rutina_de_gol(equip1, equip2, ball)
+
+        self.pinta_hud(w, delta_temps, params)  
+
+        self.toggle_camera_lock_on_ball(INPUTMANAGER)
+        if self.camera_locked_on_ball == True:
+            ball.center_the_camera_on_me(w,wv)
+        else:
+            velocitat_transllat= DIAMETRE/200
+            if keyboard.is_pressed("right arrow"): #per la a poses "a"
+                wv.translateWindow(velocitat_transllat,0)
+            if keyboard.is_pressed("left arrow"): #per la a poses "a"
+                wv.translateWindow(-velocitat_transllat,0)
+            if keyboard.is_pressed("up arrow"): #per la a poses "a"
+                wv.translateWindow(0,velocitat_transllat)
+            if keyboard.is_pressed("down arrow"): #per la a poses "a"
+                wv.translateWindow(0,-velocitat_transllat)
+
             
 
     def rutina_de_gol(self, equip1, equip2, ball):
@@ -264,7 +283,8 @@ class GameManager:
             self.set_game_state("MOVING")
         
     def pinta_hud(self, w, delta_temps, params):
-        #Atés que no conec la sintaxi del que envolta el fer el hud, he fet aquesta rutina amb IA (Gemini)
+        #IMPORTANT: Atés que no conec la sintaxi del que envolta el fer el hud i no veig gaire benefici
+        # en invertir temps aquí (és nadal!), he fet aquesta rutina amb IA (Gemini)
         # Read real canvas size (fallback to params if window hasn't rendered frame 1 yet)
         cw = w.winfo_width()
         ch = w.winfo_height()
@@ -318,9 +338,86 @@ class GameManager:
 
             if self.banner_timer <= 0:
                 self.banner_text = ""
+        """# --- 3. CONTROLS BAR (Bottom-Center) ---
+        ctrl_font_size = max(14, int(min_dim * 0.02))
+        line_h = ctrl_font_size * 1.35
+        ctrl_lines = [
+            "Controls: WASD per moviments i ESPAI per escollir o disparar",
+            "Prem R per activar/desactivar camera-lock a la pilota.",
+            "En cas que estigui desactivat, pots moure-la amb les fletxes"
+        ]
+        ctrl_h = line_h * len(ctrl_lines) + ctrl_font_size * 0.8
+        ctrl_bottom = ch - ch * 0.015
+        ctrl_top = ctrl_bottom - ctrl_h
+        ctrl_half_w = min(cw * 0.48, max(len(line) for line in ctrl_lines) * ctrl_font_size * 0.36)
+
+        w.create_rectangle(
+            cw / 2 - ctrl_half_w, ctrl_top,
+            cw / 2 + ctrl_half_w, ctrl_bottom,
+            fill="black", outline="white", width=max(1, int(min_dim * 0.0025))
+        )
+        for i, line in enumerate(ctrl_lines):
+            y = ctrl_top + ctrl_font_size * 0.4 + (i + 0.5) * line_h
+            w.create_text(
+                cw / 2, y,
+                text=line,
+                fill="white",
+                font=("Arial", ctrl_font_size)
+            )"""
 
 
+    def toggle_camera_lock_on_ball(self, INPUTMANAGER):
+        if INPUTMANAGER.just_pressed("r") == True:
+            self.camera_locked_on_ball = not self.camera_locked_on_ball
 
+    def pinta_portada(self, w, wv, params):
+        cw = w.winfo_width()
+        ch = w.winfo_height()
+
+        w.create_rectangle(0, 0, cw, ch, fill="#000000", outline="", width=0)
+
+
+        cw = w.winfo_width()
+        ch = w.winfo_height()
+        min_dim = min(cw, ch)
+
+        title_font_size = max(14, int(min_dim * 0.05))
+        subtitle_font_size = int(title_font_size*0.67)
+
+        w.create_text(
+            cw / 2, ch / 2- ch*0.07,
+            text="BUTTON SOCCER",
+            fill="#FFFFFF",
+            font=("Arial", title_font_size, "bold")
+        )
+        w.create_text(
+            cw / 2, ch / 2+ ch*0.07,
+            text="ESPAI per començar",
+            fill="#FFFFFF",
+            font=("Arial", subtitle_font_size, "bold")
+        )
+
+        # --- 3. CONTROLS BAR (Bottom-Center) ---
+        ctrl_font_size = max(14, int(min_dim * 0.02))
+        line_h = ctrl_font_size * 1.35
+        ctrl_lines = [
+            "Controls: WASD per moviments i ESPAI per escollir o disparar",
+            "Prem R per activar/desactivar camera-lock a la pilota.",
+            "En cas que estigui desactivat, pots moure-la amb les fletxes"
+        ]
+        ctrl_h = line_h * len(ctrl_lines) + ctrl_font_size * 0.8
+        ctrl_bottom = ch - ch * 0.015
+        ctrl_top = ctrl_bottom - ctrl_h
+        ctrl_half_w = min(cw * 0.48, max(len(line) for line in ctrl_lines) * ctrl_font_size * 0.36)
+        
+        for i, line in enumerate(ctrl_lines):
+            y = ctrl_top + ctrl_font_size * 0.4 + (i + 0.5) * line_h
+            w.create_text(
+                cw / 2, y,
+                text=line,
+                fill="white",
+                font=("Arial", ctrl_font_size)
+            )
 
 
             

@@ -79,25 +79,16 @@ EQUIP1.append(Player(ORIGIN_X_CAMP + WIDTH_CAMP/3, ORIGIN_Y_CAMP + HEIGHT_CAMP/2
 ball = Ball(ORIGIN_X_CAMP + WIDTH_CAMP/2, ORIGIN_Y_CAMP + HEIGHT_CAMP/2, params["radi_pilota"], color="brown")
 
 
-keys = ("w", "a", "s", "d", "space")
+keys = ("w", "a", "s", "d", "space", "r")
 INPUTMANAGER = InputManager(*keys)
-GAMEMANAGER = GameManager(game_state="SELECTING")
+GAMEMANAGER = GameManager()
 
 delta_temps = 1/60
 chosen = 0
 velocitat_transllat= DIAMETRE/200
 while True: 
-
-    if keyboard.is_pressed("right arrow"): #per la a poses "a"
-        wv.translateWindow(velocitat_transllat,0)
-    if keyboard.is_pressed("left arrow"): #per la a poses "a"
-        wv.translateWindow(-velocitat_transllat,0)
-    if keyboard.is_pressed("up arrow"): #per la a poses "a"
-        wv.translateWindow(0,velocitat_transllat)
-    if keyboard.is_pressed("down arrow"): #per la a poses "a"
-        wv.translateWindow(0,-velocitat_transllat)
-
-
+    INPUTMANAGER.update()
+    w.delete("all")
     """if keyboard.is_pressed("h"): #per la a poses "a"
         ball.x += -6
     if keyboard.is_pressed("k"): #per la a poses "a"
@@ -107,13 +98,15 @@ while True:
     if keyboard.is_pressed("j"): #per la a poses "a"
         ball.y += -6  """
     
-    
-    #pintar la pantalla 
-    w.delete("all")
-    camp.pinta_camp(w,wv,params) #pintar camp
+    if GAMEMANAGER.meta_game_state == "MENU":
+        GAMEMANAGER.pinta_portada(w,wv,params)
+        if keyboard.is_pressed("space"):
+            GAMEMANAGER.meta_game_state = "GAME"
+    elif GAMEMANAGER.meta_game_state == "GAME":
+        GAMEMANAGER.game_loop(EQUIP1, EQUIP2, ball, params, INPUTMANAGER, w, wv, delta_temps, DIAMETRE, camp)
+         
 
-    GAMEMANAGER.game_loop(EQUIP1, EQUIP2, ball, params, INPUTMANAGER, w, wv, delta_temps, DIAMETRE)
-    GAMEMANAGER.pinta_hud(w, delta_temps, params)   
+    #pintar la pantalla 
 
     w.update()
     

@@ -9,7 +9,7 @@
     "porteria":{"amplada":90,"alçada":32}
 },
  "zoom":[900,1500],
- "radi_pilota":10,
+ "radi_pilota":15,
  "equips":{
     "num_jugadors":8,
     "radi_jugador":20,

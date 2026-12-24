@@ -4,6 +4,8 @@ from worldview.VPoint import *
 from worldview.WPoint import *
 from worldview.WorldView import * 
 
+from EquacioLinial import *
+
 import keyboard
 import random
 import math
@@ -149,15 +151,10 @@ class Entitat:
     
     
     def give_angle_from_self_to_coordinates(self, x, y):
-        dx = x - self.x
-        dy = y - self.y
-        return math.degrees(math.atan2(dy, dx))
+        return EquacioLinial.angle_from_first_point_to_second_point(self.x,self.y, x,y)
     
     def give_angle_from_self_to_other(self, other):
         return self.give_angle_from_self_to_coordinates(other.x, other.y)
-        """        dx = other.x - self.x
-        dy = other.y - self.y
-        return math.degrees(math.atan2(dy, dx))"""
 
     def i_smell_flee_from_me(self, other, distance_to_flee):
         dist = self.dist(other)
@@ -171,6 +168,10 @@ class Entitat:
             other.x = self.x + math.cos(angle_away) * distance_to_flee
             other.y = self.y + math.sin(angle_away) * distance_to_flee
 
+    def center_the_camera_on_me(self, w, wv):
+        current_camera_x = (wv.wMin.x + wv.wMax.x) / 2
+        current_camera_y = (wv.wMin.y + wv.wMax.y) / 2
+        wv.translateWindow(self.x - current_camera_x, self.y - current_camera_y)
 
         
 
