@@ -16,10 +16,10 @@ class Player(Entitat):
 
 
     def pinta(self, w, wv, GAMEMANAGER):
-        super().pinta(w, wv, GAMEMANAGER)
         is_my_turn = (self.team == 1 and GAMEMANAGER.last_team_who_kicked == 2) or (self.team == 2 and GAMEMANAGER.last_team_who_kicked == 1)
         if self.selected == 1 and GAMEMANAGER.game_state in ["SELECTING", "AIMING"] and is_my_turn:
             self.pinta_seleccionat(w, wv)
+        super().pinta(w, wv, GAMEMANAGER)
 
     #potencia de 1 a 10, angle de tir de 0 a 360
     def pinta_fletcha(self,w,wv):
@@ -81,8 +81,7 @@ class Player(Entitat):
             if random.uniform(0,1)<params["bot_miss_probability"]: self.angle_de_tir += 180 #le sale el tiro por la culata! 
         except: pass #cas que no tinguem bot_miss_probability al futbol.json
         self.impulse(DIAMETER)
-        #TODO 
-
+        #TODO, podria millorar-ho molt, però vull gaudir de les vacances :(
 
 
     @staticmethod

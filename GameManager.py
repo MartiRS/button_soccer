@@ -32,7 +32,7 @@ class GameManager:
         self.banner_text = ""
         self.banner_timer = 0
 
-        self.camera_locked_on_ball  = True
+        self.camera_locked_on_ball  = False
 
 
     def set_game_state(self, game_state):
@@ -85,16 +85,17 @@ class GameManager:
                 self.set_game_state("SELECTING")
 
     def check_fora_i_corner(self, equip1, equip2, ball, params):
-        if ball.pilota_esta_fora_lateral(params):
-            self.set_game_state("FORA")
-            print(f"FORA PER CULPA DE EQUIP {self.last_team_who_kicked}") #TODO DEBUGG
-            for k in equip1+equip2: k.stop_moving()
-            ball.stop_moving()
-        if ball.pilota_surt_per_flow_corner(params):
-            self.set_game_state("CORNER")
-            print(f"CORNER PER CULPA DE EQUIP {self.last_team_who_kicked}")
-            for k in equip1+equip2: k.stop_moving()
-            ball.stop_moving()
+        if self.game_state == "MOVING":
+            if ball.pilota_esta_fora_lateral(params):
+                self.set_game_state("FORA")
+                #print(f"FORA PER CULPA DE EQUIP {self.last_team_who_kicked}")
+                for k in equip1+equip2: k.stop_moving()
+                ball.stop_moving()
+            if ball.pilota_surt_per_flow_corner(params):
+                self.set_game_state("CORNER")
+                #print(f"CORNER PER CULPA DE EQUIP {self.last_team_who_kicked}")
+                for k in equip1+equip2: k.stop_moving()
+                ball.stop_moving()
     
     
     def while_moving_checks(self, equip1, equip2, ball, params):
@@ -119,7 +120,7 @@ class GameManager:
 
         ball.x = params["camp"]["punt_inicial"]["x"]+ params["camp"]["amplada"]/2 + sig*(params["camp"]["amplada"]/2 - ball.r) #pilota al borde del camp com toca
                         
-        radi_prudencial = 5*ball.r + 5*params["equips"]["radi_jugador"]
+        radi_prudencial = 4*ball.r + 4*params["equips"]["radi_jugador"]
         closer = self.pick_chosen_and_smelly_ball(equip1, equip2, ball, radi_prudencial)
         
         #ara tenim guardat a closer el jugador de l'equip contrari més proper a la pilota, qui ara 
@@ -151,17 +152,18 @@ class GameManager:
         return closer
 
     def check_falta(self, equip1, equip2, ball):
-        if self.ball_touched_this_kick == 0:
-            for k in equip1:
-                for q in equip2:
-                    if k.dist(q) <= k.r + q.r:
-                        if self.game_state != "FALTA": self.set_game_state("FALTA")
-                        if self.last_team_who_kicked == 1: q.i_smell_flee_from_me(k,1.05*(q.r+k.r))
-                        else: k.i_smell_flee_from_me(q,1.05*(q.r+k.r)) #separació de respecte!!
-                        
+        if self.game_state == "MOVING":
+            if self.ball_touched_this_kick == 0:
+                for k in equip1:
+                    for q in equip2:
+                        if k.dist(q) <= k.r + q.r:
+                            if self.game_state != "FALTA": self.set_game_state("FALTA")
+                            if self.last_team_who_kicked == 1: q.i_smell_flee_from_me(k,1.05*(q.r+k.r))
+                            else: k.i_smell_flee_from_me(q,1.05*(q.r+k.r)) #separació de respecte!!
+                            
 
-        if self.game_state =="FALTA":
-            for k in equip1+equip2: k.stop_moving()
+            if self.game_state =="FALTA":
+                for k in equip1+equip2: k.stop_moving()
 
     def rutina_de_falta(self, equip1, equip2, ball, params):
         radi_prudencial = (params["camp"]["area_gran"]["alçada"]-params["camp"]["area_petita"]["alçada"] + ball.r + params["equips"]["radi_jugador"])
@@ -208,17 +210,19 @@ class GameManager:
             else: 
                 self.rutina_de_dispara(delta_temps, INPUTMANAGER, DIAMETRE, w, wv)
 
-        if self.game_state=="MOVING":
-            self.while_moving_checks(equip1, equip2, ball, params)            
-            for ent in equip1+equip2: 
+        for ent in equip1+equip2: 
                 ent.outer_wall_bouncing_rutine(delta_temps, params)
                 for other in equip1+equip2:
                     if ent is not other:
                         ent.collision_rutine(other, delta_temps, params)
-            for ent in equip1 + equip2:
-                if ball.is_colliding(ent) == True: 
-                    ball.activate_collision(ent)
+        for ent in equip1 + equip2:
+            if ball.is_colliding(ent) == True: 
+                ball.activate_collision(ent)
+                if self.game_state=="MOVING":
                     self.ball_touched_this_kick = 1 
+
+        if self.game_state=="MOVING":
+            self.while_moving_checks(equip1, equip2, ball, params)            
 
         if self.game_state =="FORA" or self.game_state == "CORNER":
             self.rutina_fora_de_joc_i_corner(equip1, equip2, ball, params)

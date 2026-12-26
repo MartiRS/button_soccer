@@ -33,14 +33,14 @@ class Entitat:
         #farem una comprovació per que si l'objecte va masa lent a causa del fregament es pari directament, altrament no hi hauria mai una frenada total
         #ho farem en funció de les dimensions del camp
         diametre = max(params["camp"]["amplada"] - params["camp"]["punt_inicial"]["x"] , params["camp"]["alçada"] - params["camp"]["punt_inicial"]["y"])
-        if abs(sqrt(self.vx**2 + self.vy**2)) < diametre/100*5: #TODO EL *5 S'HA DE TREURE, ÉS FER PER MÉS RÀPID EL TESTING! 
+        if abs(sqrt(self.vx**2 + self.vy**2)) < diametre/50: #fet: EL *5 S'HA DE TREURE, ÉS FER PER MÉS RÀPID EL TESTING! 
             self.vx = 0
             self.vy = 0
 
     def pinta_seleccionat(self, w, wv):
         bottom_esq = wv.worldToView(WPoint(self.x-1.15*self.r,self.y-1.15*self.r))
         upper_dreta = wv.worldToView(WPoint(self.x+1.15*self.r,self.y+1.15*self.r))
-        w.create_oval(bottom_esq.x, bottom_esq.y, upper_dreta.x, upper_dreta.y, outline = "red", width=self.r/10)
+        w.create_oval(bottom_esq.x, bottom_esq.y, upper_dreta.x, upper_dreta.y, outline = "red", fill="red") #"""width=self.r/10"""
 
                             
     def pinta(self, w, wv, GAMEMANAGER):

@@ -3,7 +3,6 @@ import time
 from math import sqrt, pi
 import json
 import random
-
 import keyboard
 
 
@@ -23,7 +22,10 @@ from Ball import *
 f = open("futbol.json","r", encoding="utf-8")
 params = json.load(f) #el resultat es guarda en un diccionari
 
-
+params["bot_miss_probability"] = 0.1 #probabilitat d'error parametritzable!
+delta_temps = 1/60
+VIEW_WIDTH = 600
+VIEW_HEIGHT = VIEW_WIDTH*params["zoom"][1]/params["zoom"][0]
 
 
 ORIGIN_X_CAMP = params["camp"]["punt_inicial"]["x"]
@@ -38,9 +40,6 @@ DIAMETRE = max(WIDTH_CAMP-ORIGIN_X_CAMP,HEIGHT_CAMP-ORIGIN_Y_CAMP)
 
 ZOOM_X = params["zoom"][0]
 ZOOM_Y = params["zoom"][1]
-
-VIEW_WIDTH = 600
-VIEW_HEIGHT = VIEW_WIDTH*params["zoom"][1]/params["zoom"][0]
 
 wv = WorldView(WPoint(ORIGIN_X_CAMP,ORIGIN_Y_CAMP),WPoint(ZOOM_X,ZOOM_Y),
                VPoint(0,0),VPoint(VIEW_WIDTH, VIEW_HEIGHT))
@@ -75,7 +74,7 @@ EQUIP1 = list()
 EQUIP2 = list()
 Player.create_team(EQUIP1,front_row,back_row,params,1,"green")
 Player.create_team(EQUIP2,front_row,back_row,params,2,"orange")
-EQUIP1.append(Player(ORIGIN_X_CAMP + WIDTH_CAMP/3, ORIGIN_Y_CAMP + HEIGHT_CAMP/2, rplayer, color="green"))
+#EQUIP1.append(Player(ORIGIN_X_CAMP + WIDTH_CAMP/3, ORIGIN_Y_CAMP + HEIGHT_CAMP/2, rplayer, color="green"))
 ball = Ball(ORIGIN_X_CAMP + WIDTH_CAMP/2, ORIGIN_Y_CAMP + HEIGHT_CAMP/2, params["radi_pilota"], color="brown")
 
 
@@ -83,7 +82,7 @@ keys = ("w", "a", "s", "d", "space", "r")
 INPUTMANAGER = InputManager(*keys)
 GAMEMANAGER = GameManager()
 
-delta_temps = 1/60
+
 chosen = 0
 velocitat_transllat= DIAMETRE/200
 while True: 

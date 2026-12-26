@@ -2,4 +2,3 @@ Package  Version
 -------- -------
 keyboard 0.13.5
 pip      24.0
-tk       0.1.0
