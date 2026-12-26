@@ -82,9 +82,6 @@ keys = ("w", "a", "s", "d", "space", "r")
 INPUTMANAGER = InputManager(*keys)
 GAMEMANAGER = GameManager()
 
-
-chosen = 0
-velocitat_transllat= DIAMETRE/200
 while True: 
     INPUTMANAGER.update()
     w.delete("all")
